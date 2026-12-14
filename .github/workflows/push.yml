@@ -3,7 +3,9 @@ name: push-dgt-bct
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/10 * * * *':
+    - cron: '*/10 * * * *'
+
+concurrency:
   group: push-dgt-bct
   cancel-in-progress: false
 
@@ -11,6 +13,7 @@ jobs:
   push:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+
     steps:
       - uses: actions/checkout@v4
 
@@ -46,5 +49,5 @@ jobs:
       - name: 결과 확인
         if: steps.dgt.outcome == 'failure' || steps.bct.outcome == 'failure'
         run: |
-          echo "DGT: ${{ steps.dgt.outcome }}  BCT: ${{ steps.bct.outcome }}"
+          echo "DGT: ${{ steps.dgt.outcome }} BCT: ${{ steps.bct.outcome }}"
           exit 1
