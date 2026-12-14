@@ -2,8 +2,8 @@ name: push-dgt-bct
 
 on:
   workflow_dispatch:
-
-concurrency:
+  schedule:
+    - cron: '*/10 * * * *':
   group: push-dgt-bct
   cancel-in-progress: false
 
