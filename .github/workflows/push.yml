@@ -1,0 +1,50 @@
+name: push-dgt-bct
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: push-dgt-bct
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 도구 설치
+        run: npm install
+
+      - name: DGT 보내기
+        id: dgt
+        continue-on-error: true
+        run: node dgt-push.js
+        env:
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}
+
+      - name: BCT 보내기
+        id: bct
+        continue-on-error: true
+        run: node bct-push.js
+        env:
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}
+
+      - name: 실패하면 화면 남기기
+        if: steps.bct.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bct-error
+          path: bct-error.png
+          if-no-files-found: ignore
+
+      - name: 결과 확인
+        if: steps.dgt.outcome == 'failure' || steps.bct.outcome == 'failure'
+        run: |
+          echo "DGT: ${{ steps.dgt.outcome }}  BCT: ${{ steps.bct.outcome }}"
+          exit 1
